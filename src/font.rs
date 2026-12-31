@@ -2,6 +2,7 @@
 //! Generates raw texture data for the given font and collects information
 //! about available font characters to map them into texture.
 
+use std::{error, fmt};
 use std::cmp::max;
 use std::iter::{repeat, FromIterator};
 use std::collections::{HashMap, HashSet};
@@ -44,6 +45,25 @@ pub enum FontError {
     EmptyFont,
     /// FreeType library error
     FreetypeError(FreetypeError),
+}
+
+impl fmt::Display for FontError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            FontError::NoFont => f.write_str("no font was specified"),
+            FontError::EmptyFont => f.write_str("font character set is empty"),
+            FontError::FreetypeError(err) => write!(f, "FreeType error: {}", err),
+        }
+    }
+}
+
+impl error::Error for FontError {
+    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+        match self {
+            FontError::FreetypeError(err) => Some(err),
+            FontError::NoFont | FontError::EmptyFont => None,
+        }
+    }
 }
 
 impl From<FreetypeError> for FontError {
