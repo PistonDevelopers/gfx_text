@@ -33,6 +33,7 @@ extern crate freetype;
 
 use std::collections::hash_map::{Entry, HashMap};
 use std::marker::PhantomData;
+use std::{error, fmt};
 use gfx::{CombinedError, CommandBuffer, Encoder, Factory, PipelineStateError, Resources, UpdateError};
 use gfx::shade::ProgramError;
 use gfx::handle::{Buffer, RenderTargetView};
@@ -73,6 +74,30 @@ pub enum Error {
     CombinedError(CombinedError),
     /// An error occuring in buffer/texture updates
     UpdateError(UpdateError<usize>),
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Error::FontError(err) => write!(f, "font error: {}", err),
+            Error::PipelineError(err) => write!(f, "pipeline error: {}", err),
+            Error::ProgramError(err) => write!(f, "shader program error: {}", err),
+            Error::CombinedError(err) => write!(f, "texture creation error: {}", err),
+            Error::UpdateError(err) => write!(f, "buffer or texture update error: {}", err),
+        }
+    }
+}
+
+impl error::Error for Error {
+    fn source(&self) -> Option<&(dyn error::Error + 'static)> {
+        match self {
+            Error::FontError(err) => Some(err),
+            Error::PipelineError(err) => Some(err),
+            Error::ProgramError(err) => Some(err),
+            Error::CombinedError(err) => Some(err),
+            Error::UpdateError(err) => Some(err),
+        }
+    }
 }
 
 /// An anchor aligns text horizontally to its given x position.
